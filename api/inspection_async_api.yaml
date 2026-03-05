@@ -1,0 +1,176 @@
+
+asyncapi: 2.6.0
+info:
+  title: Inspection Events
+  version: 1.0.0
+channels:
+  inspection/started:
+    publish:
+      operationId: publishInspectionStarted
+      summary: Event triggered when an inspection starts
+      message:
+        $ref: '#/components/messages/InspectionStarted'
+
+  track/assign:
+    publish:
+      operationId: publishAssignTrack
+      summary: Event triggered when a track is assigned to a wagon
+      message:
+        $ref: '#/components/messages/AssignTrack'
+
+  track/unassign:
+    publish:
+      operationId: publishUnassignTrack
+      summary: Event triggered when a track is unassigned from a wagon
+      message:
+        $ref: '#/components/messages/UnassignTrack'
+
+  schedule/repair:
+    publish:
+      operationId: publishScheduleRepair
+      summary: Event triggered when a repair is scheduled for a wagon
+      message:
+        $ref: '#/components/messages/ScheduleRepair'
+
+  inspection/cancel-checkin:
+    publish:
+      operationId: publishCancelCheckIn
+      summary: Event triggered when a wagon check-in is canceled
+      message:
+        $ref: '#/components/messages/CancelCheckIn'
+
+  inspector/updated:
+    publish:
+      operationId: publishInspectorUpdated
+      summary: Event triggered when an inspector assignment changes
+      message:
+        $ref: '#/components/messages/InspectorUpdated'
+
+
+components:
+  messages:
+    InspectionStarted:
+      name: InspectionStarted
+      title: Inspection Started Event
+      summary: Event triggered when inspection starts
+      payload:
+        type: object
+        required: [eventType, wagonId, arrivalTime, timestamp]
+        properties:
+          eventType:
+            type: string
+            enum: [InspectionStarted]
+          wagonId:
+            type: string
+          arrivalTime:
+            type: string
+            format: date-time
+          trackLocation:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+
+    AssignTrack:
+      name: AssignTrack
+      title: Assign Track Event
+      summary: Event triggered when a track is assigned
+      payload:
+        type: object
+        required: [eventType, wagonId, damageType, timestamp]
+        properties:
+          eventType:
+            type: string
+            enum: [AssignTrack]
+          wagonId:
+            type: string
+          damageType:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+
+    UnassignTrack:
+      name: UnassignTrack
+      title: Unassign Track Event
+      summary: Event triggered when a track is unassigned
+      payload:
+        type: object
+        required: [eventType, wagonId, timestamp]
+        properties:
+          eventType:
+            type: string
+            enum: [UnassignTrack]
+          wagonId:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+
+    ScheduleRepair:
+      name: ScheduleRepair
+      title: Schedule Repair Event
+      summary: Event triggered when a repair is scheduled
+      payload:
+        type: object
+        required: [eventType, wagonId, trackId, inspectorId, startTime, estimatedDurationMinutes, timestamp]
+        properties:
+          eventType:
+            type: string
+            enum: [ScheduleRepair]
+          wagonId:
+            type: string
+          trackId:
+            type: string
+          inspectorId:
+            type: string
+          startTime:
+            type: string
+            format: date-time
+          estimatedDurationMinutes:
+            type: integer
+          timestamp:
+            type: string
+            format: date-time
+
+    CancelCheckIn:
+      name: CancelCheckIn
+      title: Cancel Check-In Event
+      summary: Event triggered when a check-in is canceled
+      payload:
+        type: object
+        required: [eventType, wagonId, timestamp]
+        properties:
+          eventType:
+            type: string
+            enum: [CancelCheckIn]
+          wagonId:
+            type: string
+          reason:
+            type: string
+          originatingEvent:
+            type: object
+          timestamp:
+            type: string
+            format: date-time
+
+    InspectorUpdated:
+      name: InspectorUpdated
+      title: Inspector Updated Event
+      summary: Event triggered when inspectorId changes for a wagon
+      payload:
+        type: object
+        required: [eventType, wagonId, oldInspectorId, newInspectorId, updateTime]
+        properties:
+          eventType:
+            type: string
+            enum: [InspectorIdUpdated]
+          wagonId:
+            type: integer
+          oldInspectorId:
+            type: string
+          newInspectorId:
+            type: string
+          updateTime:
+            type: string
+            format: date-time

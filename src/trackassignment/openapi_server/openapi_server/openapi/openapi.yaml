@@ -1,0 +1,162 @@
+openapi: 3.0.3
+info:
+  title: Track Assignment Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /assignTrack:
+    post:
+      operationId: assign_track_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackAssignmentRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackAssignment'
+          description: Track successfully assigned
+        "400":
+          description: Invalid wagon ID or damage type or no available track
+      summary: Assign a track to a damaged wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /track/{wagonId}:
+    get:
+      operationId: track_wagon_id_get
+      parameters:
+      - explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackAssignment'
+          description: Track assignment found
+        "404":
+          description: No track assignment found
+      summary: Get track assignment for a specific wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /track/{wagonId}/reassign:
+    post:
+      operationId: track_wagon_id_reassign_post
+      parameters:
+      - explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackReassignmentRequest'
+        required: true
+      responses:
+        "200":
+          description: Track reassigned successfully
+        "400":
+          description: Invalid reassignment data
+        "404":
+          description: Wagon not found or not eligible
+      summary: Reassign a wagon to a different track
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /unassignTrack:
+    post:
+      operationId: unassign_track_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/_unassignTrack_post_request'
+        required: true
+      responses:
+        "200":
+          description: Track successfully unassigned
+        "404":
+          description: Wagon not found or not assigned
+      summary: Unassign a track from a wagon (compensation)
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    TrackAssignmentRequest:
+      example:
+        wagonId: 0
+        damageType: structural
+      properties:
+        wagonId:
+          title: wagonId
+          type: integer
+        damageType:
+          enum:
+          - structural
+          - body
+          - paint
+          - brake
+          - safety
+          - other
+          title: damageType
+          type: string
+      title: TrackAssignmentRequest
+      type: object
+    TrackAssignment:
+      example:
+        trackId: 0
+        estimatedWaitTime: estimatedWaitTime
+        wagonId: 6
+        damageType: structural
+      properties:
+        trackId:
+          title: trackId
+          type: integer
+        estimatedWaitTime:
+          format: duration
+          title: estimatedWaitTime
+          type: string
+        wagonId:
+          title: wagonId
+          type: integer
+        damageType:
+          enum:
+          - structural
+          - body
+          - paint
+          - brake
+          - safety
+          - other
+          title: damageType
+          type: string
+      title: TrackAssignment
+      type: object
+    TrackReassignmentRequest:
+      example:
+        reason: reason
+        newTrackId: 0
+      properties:
+        newTrackId:
+          title: newTrackId
+          type: integer
+        reason:
+          title: reason
+          type: string
+      title: TrackReassignmentRequest
+      type: object
+    _unassignTrack_post_request:
+      properties:
+        wagonId:
+          title: wagonId
+          type: integer
+      title: _unassignTrack_post_request
+      type: object

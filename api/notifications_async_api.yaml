@@ -1,0 +1,125 @@
+asyncapi: '2.6.0'
+info:
+  title: Notification Service Events
+  version: 1.0.0
+channels:
+  notification.send.request:
+    description: Event published when a service requests a notification to be sent.
+    subscribe:
+      operationId: onNotificationRequested
+      summary: Consumed by Notification Service when a notification is requested.
+      message:
+        $ref: '#/components/messages/NotificationRequested'
+
+  notification.send.result:
+    description: Event published by the Notification Service after delivery attempt.
+    publish:
+      operationId: publishNotificationResult
+      summary: Published when a notification is successfully sent or fails.
+      message:
+        $ref: '#/components/messages/NotificationResult'
+
+  notification.subscription.created:
+    description: Event published when a new subscription is created.
+    publish:
+      operationId: publishSubscriptionCreated
+      message:
+        $ref: '#/components/messages/SubscriptionCreated'
+
+  notification.subscription.deleted:
+    description: Event published when a subscription is removed.
+    publish:
+      operationId: publishSubscriptionDeleted
+      message:
+        $ref: '#/components/messages/SubscriptionDeleted'
+
+components:
+  messages:
+    NotificationRequested:
+      name: NotificationRequested
+      title: Notification Request Event
+      summary: Request to send a notification.
+      payload:
+        type: object
+        required:
+          - notificationId
+          - recipient
+          - channel
+          - message
+          - requestedAt
+        properties:
+          notificationId:
+            type: string
+          recipient:
+            type: string
+            description: User ID, email, or endpoint
+          channel:
+            type: string
+            enum: [email, sms, push, webhook]
+          message:
+            type: string
+          metadata:
+            type: object
+            description: Optional delivery context
+          requestedAt:
+            type: string
+            format: date-time
+
+    NotificationResult:
+      name: NotificationResult
+      title: Notification Delivery Result
+      summary: Result of a delivery attempt.
+      payload:
+        type: object
+        required:
+          - notificationId
+          - status
+          - processedAt
+        properties:
+          notificationId:
+            type: string
+          status:
+            type: string
+            enum: [queued, sent, delivered, failed]
+          error:
+            type: string
+            nullable: true
+            description: Reason for failure, if applicable
+          processedAt:
+            type: string
+            format: date-time
+
+    SubscriptionCreated:
+      name: SubscriptionCreated
+      title: Subscription Created
+      payload:
+        type: object
+        required: [subscriptionId, subscriber, eventType, channel]
+        properties:
+          subscriptionId:
+            type: string
+          subscriber:
+            type: string
+          eventType:
+            type: string
+          channel:
+            type: string
+          endpoint:
+            type: string
+          createdAt:
+            type: string
+            format: date-time
+
+    SubscriptionDeleted:
+      name: SubscriptionDeleted
+      title: Subscription Deleted
+      payload:
+        type: object
+        required: [subscriptionId, deletedAt]
+        properties:
+          subscriptionId:
+            type: string
+          deletedAt:
+            type: string
+            format: date-time
+

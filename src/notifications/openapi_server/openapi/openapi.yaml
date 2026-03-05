@@ -1,0 +1,163 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /notifications:
+    post:
+      operationId: notifications_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationResponse"
+          description: Notification accepted for delivery
+        "400":
+          description: Invalid request
+      summary: Send a notification to a user or service
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /subscriptions:
+    get:
+      operationId: subscriptions_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Subscription"
+                type: array
+          description: Active subscriptions retrieved
+      summary: List all active subscriptions
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    post:
+      operationId: subscriptions_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+          description: Subscription successfully created
+      summary: Subscribe a user or service to specific event types
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    NotificationRequest:
+      example:
+        metadata: "{}"
+        recipient: recipient
+        channel: email
+        message: message
+      properties:
+        recipient:
+          description: "User ID, email address, or system endpoint"
+          title: recipient
+          type: string
+        message:
+          description: Notification content text
+          title: message
+          type: string
+        channel:
+          enum:
+          - email
+          - sms
+          - push
+          - webhook
+          title: channel
+          type: string
+        metadata:
+          description: Optional metadata or parameters
+          title: metadata
+          type: object
+      required:
+      - channel
+      - message
+      - recipient
+      title: NotificationRequest
+      type: object
+    NotificationResponse:
+      example:
+        notificationId: notificationId
+        status: queued
+      properties:
+        notificationId:
+          title: notificationId
+          type: string
+        status:
+          example: queued
+          title: status
+          type: string
+      title: NotificationResponse
+      type: object
+    SubscriptionRequest:
+      example:
+        endpoint: endpoint
+        subscriber: subscriber
+        channel: email
+        eventType: eventType
+      properties:
+        subscriber:
+          title: subscriber
+          type: string
+        eventType:
+          title: eventType
+          type: string
+        channel:
+          enum:
+          - email
+          - sms
+          - push
+          - webhook
+          title: channel
+          type: string
+        endpoint:
+          description: Target URL or address for notifications
+          title: endpoint
+          type: string
+      required:
+      - channel
+      - eventType
+      - subscriber
+      title: SubscriptionRequest
+      type: object
+    Subscription:
+      example:
+        endpoint: endpoint
+        subscriber: subscriber
+        channel: channel
+        eventType: eventType
+        subscriptionId: subscriptionId
+      properties:
+        subscriptionId:
+          title: subscriptionId
+          type: string
+        subscriber:
+          title: subscriber
+          type: string
+        eventType:
+          title: eventType
+          type: string
+        channel:
+          title: channel
+          type: string
+        endpoint:
+          title: endpoint
+          type: string
+      title: Subscription
+      type: object

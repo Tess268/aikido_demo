@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: RFID Reader Service API
+  version: 1.0.0
+paths:
+  /scan:
+    post:
+      summary: Accept a single RFID scan from a reader
+      operationId: postScan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RFIDScan'
+      responses:
+        '202':
+          description: Accepted — scan processed (or queued)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanResponse'
+        '400':
+          description: Invalid payload
+        '429':
+          description: Rate limit exceeded
+  /tags:
+    get:
+      summary: List active/known tags (supports filtering)
+      operationId: listTags
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [present, absent, unknown]
+          description: Filter by tag presence
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+  /readers/{readerId}/config:
+    get:
+      summary: Get reader configuration
+      operationId: getReaderConfig
+      parameters:
+        - name: readerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Reader configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderConfig'
+        '404':
+          description: Reader not found
+    put:
+      summary: Update reader configuration
+      operationId: updateReaderConfig
+      parameters:
+        - name: readerId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReaderConfigUpdate'
+      responses:
+        '200':
+          description: Config updated
+  /health:
+    get:
+      summary: Health check for the service
+      operationId: health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+components:
+  schemas:
+    RFIDScan:
+      type: object
+      required: [tagId, readerId, timestamp]
+      properties:
+        tagId:
+          type: string
+          description: RFID tag UID as read by the reader
+        readerId:
+          type: string
+          description: Unique reader identifier (logical)
+        timestamp:
+          type: string
+          format: date-time
+    ScanResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Tag:
+      type: object
+      properties:
+        tagId:
+          type: string
+        wagonId:
+          type: string
+          nullable: true
+        lastSeen:
+          type: string
+          format: date-time
+        lastReader:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, unknown]
+        lastRssi:
+          type: integer
+        location:
+          type: string
+          description: best-guess zone derived from reader location
+    ReaderConfig:
+      type: object
+      properties:
+        readerId:
+          type: string
+        zone:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        rssiThreshold:
+          type: integer
+    ReaderConfigUpdate:
+      type: object
+      properties:
+        zone:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        rssiThreshold:
+          type: integer
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

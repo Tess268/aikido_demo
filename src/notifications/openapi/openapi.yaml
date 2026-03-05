@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  version: 1.0.0
+paths:
+  /notifications:
+    post:
+      summary: Send a notification to a user or service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+      responses:
+        '202':
+          description: Notification accepted for delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid request
+  /subscriptions:
+    post:
+      summary: Subscribe a user or service to specific event types
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionRequest'
+      responses:
+        '201':
+          description: Subscription successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+    get:
+      summary: List all active subscriptions
+      responses:
+        '200':
+          description: Active subscriptions retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subscription'
+components:
+  schemas:
+    NotificationRequest:
+      type: object
+      required: [recipient, message, channel]
+      properties:
+        recipient:
+          type: string
+          description: User ID, email address, or system endpoint
+        message:
+          type: string
+          description: Notification content text
+        channel:
+          type: string
+          enum: [email, sms, push, webhook]
+        metadata:
+          type: object
+          description: Optional metadata or parameters
+    NotificationResponse:
+      type: object
+      properties:
+        notificationId:
+          type: string
+        status:
+          type: string
+          example: queued
+    SubscriptionRequest:
+      type: object
+      required: [subscriber, eventType, channel]
+      properties:
+        subscriber:
+          type: string
+        eventType:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms, push, webhook]
+        endpoint:
+          type: string
+          description: Target URL or address for notifications
+    Subscription:
+      type: object
+      properties:
+        subscriptionId:
+          type: string
+        subscriber:
+          type: string
+        eventType:
+          type: string
+        channel:
+          type: string
+        endpoint:
+          type: string
+          

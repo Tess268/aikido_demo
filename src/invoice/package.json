@@ -1,0 +1,15 @@
+{
+  "name": "invoice-service",
+  "version": "1.0.0",
+  "main": "mock-invoice-server.js",
+  "scripts": {
+    "start": "node mock-invoice-server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "uuid": "^9.0.0",
+    "axios": "^1.7.5",
+    "body-parser": "^1.20.2",
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -1,0 +1,166 @@
+version: '3'
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    ports:
+      - "9092:9092"  # host toegang
+      - "9093:9093"  # container toegang
+    environment:
+      CLUSTER_ID: "5L6g3nShT-eMCtK--X86sw"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9091
+      KAFKA_LISTENERS: DOCKER://0.0.0.0:9093,HOST://0.0.0.0:9092,CONTROLLER://0.0.0.0:9091
+      KAFKA_ADVERTISED_LISTENERS: DOCKER://kafka:9093,HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: DOCKER:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - my_network
+
+  checkin:
+    build:
+      context: ./checkin
+    ports:
+      - "5000:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9093
+    volumes:
+      - checkin_db:/usr/src/app/data
+    depends_on:
+      - kafka
+    networks:
+      - my_network
+
+  inspection:
+    build:
+      context: ./inspection
+    ports:
+      - "8000:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9093
+    depends_on:
+      - kafka
+    networks:
+      - my_network
+    
+  rfid-reader:
+    build: ./rfid_reader
+    ports:
+      - "8001:8080"
+    depends_on:
+      - rfid-reader-db
+      - kafka
+      - redis
+    environment:
+      USER_SERVICE_URL: http://rfid-reader:8080
+      DATABASE_URL: postgresql://postgres:postgres@rfid-reader-db:5432/rfid_reader_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_TTL_SECONDS: 30
+    volumes:
+      - rfid_reader_db_data:/usr/src/app/data
+    networks:
+      - my_network
+
+  rfid-reader-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: rfid_reader_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - my_network
+  
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - my_network
+
+  invoice:
+    build:
+      context: ./invoice
+    ports:
+      - "8002:8080"
+    networks:
+      - my_network
+    depends_on:
+      - kafka
+      - inspection
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      INSPECTION_SERVICE_URL: http://inspection:8080
+
+  notifications:
+    build:
+      context: ./notifications
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9093
+    volumes:
+      - notifications_db:/usr/src/app/data
+    depends_on:
+      - kafka
+    networks:
+      - my_network
+
+  trackassignment:
+    build:
+      context: ./trackassignment/openapi_server
+    ports:
+      - "5001:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9093
+    depends_on:
+      - kafka
+    networks:
+      - my_network
+  
+  repairlogging:
+    build:
+      context: ./repairlogging/openapi_server
+    ports:
+      - "5003:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+    networks:
+      - my_network
+
+
+  repairscheduler:
+    build:
+      context: ./repairscheduler
+    ports:
+      - "5002:8080"
+    environment:
+      - PYTHONPATH=.:/usr/src/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9093
+    volumes:
+      - repairscheduler_db:/usr/src/app/data
+    depends_on:
+      - kafka
+    networks:
+      - my_network
+
+networks:
+  my_network:
+    driver: bridge
+
+volumes:
+  checkin_db:
+  notifications_db:
+  trackassignment_db:
+  rfid_reader_db_data:
+  repairscheduler_db:

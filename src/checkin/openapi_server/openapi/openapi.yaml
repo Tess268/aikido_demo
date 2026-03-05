@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: Check-in Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /cancel-checkin/{wagonId}:
+    delete:
+      operationId: cancel_checkin_wagon_id_delete
+      parameters:
+      - description: Id of the wagon to cancel check-in
+        explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Check-in canceled successfully
+        "404":
+          description: Wagon not found or not eligible for cancellation
+      summary: Cancel check-in for a wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /checkin:
+    get:
+      operationId: checkin_get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Wagon"
+                type: array
+          description: List of checked in wagons
+      summary: Get a list of all checked in wagons
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    post:
+      operationId: checkin_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WagonCheckIn"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wagon"
+          description: Wagon Checked In Successfully
+        "400":
+          description: Capacity Exceeded or Invalid Wagon ID
+      summary: Check-in new wagon in the system
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /checkin/{wagonId}:
+    get:
+      operationId: checkin_wagon_id_get
+      parameters:
+      - description: the wagon id for which the check-in is registered
+        explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wagon"
+          description: wagon information
+        "400":
+          description: wagon not found
+      summary: Get information for the given wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    put:
+      operationId: checkin_wagon_id_put
+      parameters:
+      - description: the wagon id for which the check-in is registered
+        explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WagonUpdate"
+        required: true
+      responses:
+        "200":
+          description: Wagon updated successfully
+        "400":
+          description: Invalid update data
+        "404":
+          description: Wagon not found
+      summary: Update wagon information
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /checkout/{wagonId}:
+    put:
+      operationId: checkout_wagon_id_put
+      parameters:
+      - description: Id of the wagon to check out
+        explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WagonCheckout"
+        required: true
+      responses:
+        "200":
+          description: Wagon checked out successfully
+        "400":
+          description: Invalid checkout data
+        "404":
+          description: Wagon not found
+      summary: Check out a wagon after repair and inspection
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /tag/{wagonId}:
+    put:
+      operationId: tag_wagon_id_put
+      parameters:
+      - description: Id of the wagon
+        explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WagonTag"
+        required: true
+      responses:
+        "200":
+          description: Tag added successfully
+        "400":
+          description: Invalid tag data
+        "404":
+          description: Wagon not found
+      summary: Add RFID tag to a wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    Wagon:
+      example:
+        owner: owner
+        arrivalTime: 2000-01-23T04:56:07.000+00:00
+        repairType: repairType
+        wagonId: 0
+        trackLocation: trackLocation
+        status: checked-in
+      properties:
+        wagonId:
+          title: wagonId
+          type: integer
+        arrivalTime:
+          format: date-time
+          title: arrivalTime
+          type: string
+        owner:
+          title: owner
+          type: string
+        repairType:
+          title: repairType
+          type: string
+        status:
+          enum:
+          - checked-in
+          - under-inspection
+          - under-repair
+          - ready-for-departure
+          title: status
+          type: string
+        trackLocation:
+          title: trackLocation
+          type: string
+      title: Wagon
+      type: object
+    WagonCheckIn:
+      example:
+        owner: owner
+        email: email
+        repairType: repairType
+        externWagonId: externWagonId
+      required:
+        - owner
+        - email
+        - repairType
+        - externWagonId
+      properties:
+        owner:
+          title: owner
+          type: string
+        email:
+          title: email
+          type: string
+        repairType:
+          title: repairType
+          type: string
+        externWagonId:
+          title: externWagonId
+          type: string
+      title: WagonCheckIn
+      type: object
+    WagonUpdate:
+      example:
+        trackLocation: trackLocation
+        status: status
+      properties:
+        status:
+          title: status
+          type: string
+          enum: [checked-in, under-inspection, under-repair, ready-for-departure]
+        trackLocation:
+          title: trackLocation
+          type: string
+      title: WagonUpdate
+      type: object
+    WagonCheckout:
+      example:
+        finalInspectorId: 0
+      required:
+        - finalInspectorId
+      properties:
+        checkoutTime:
+          format: date-time
+          title: checkoutTime
+          type: string
+        finalInspectorId:
+          title: finalInspectorId
+          type: integer
+      required:
+      - finalInspectorId
+      title: WagonCheckout
+      type: object
+    WagonTag:
+      example:
+        tag: tag
+      properties:
+        tag:
+          description: RFID tag to assign to the wagon
+          title: tag
+          type: string
+      required:
+      - tag
+      title: WagonTag
+      type: object

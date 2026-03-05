@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: Inspection Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /inspection:
+    post:
+      operationId: inspection_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InspectionReport"
+        required: true
+      responses:
+        "201":
+          description: Inspection registered for wagon
+        "400":
+          description: Invalid inspection data
+      summary: Register wagon for inspection
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /inspection/{wagonId}:
+    get:
+      operationId: inspection_wagon_id_get
+      parameters:
+      - explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectionReport"
+          description: Inspection report found
+        "404":
+          description: No inspection report found
+      summary: Get inspection report for a wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    InspectionReport:
+      example:
+        damageCategories:
+        - damageCategories
+        - damageCategories
+        inspectorId: inspectorId
+        damageFound: true
+        wagonId: wagonId
+        inspectionDate: 2000-01-23T04:56:07.000+00:00
+      properties:
+        wagonId:
+          title: wagonId
+          type: string
+        inspectorId:
+          title: inspectorId
+          type: string
+        inspectionDate:
+          format: date-time
+          title: inspectionDate
+          type: string
+        damageFound:
+          title: damageFound
+          type: boolean
+        damageCategories:
+          items:
+            type: string
+          title: damageCategories
+          type: array
+      title: InspectionReport
+      type: object

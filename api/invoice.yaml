@@ -1,0 +1,133 @@
+openapi: 3.0.3
+info:
+  title:  Invoice Service API
+  version: 1.0.0
+paths:
+  /invoices:
+    post:
+      summary: Create a new invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+      responses:
+        '201':
+          description: Invoice successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          description: Invalid invoice data
+
+    get:
+      summary: Get a list of all invoices
+      responses:
+        '200':
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+
+  /invoices/{invoiceId}:
+    get:
+      summary: Get details of a specific invoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          description: Invoice not found
+
+    put:
+      summary: Update an existing invoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceUpdate'
+      responses:
+        '200':
+          description: Invoice updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          description: Invoice not found
+        '400':
+          description: Invalid update data
+
+components:
+  schemas:
+    InvoiceRequest:
+      type: object
+      properties:
+        wagonId:
+          type: string
+        repairDetails:
+          type: string
+        totalAmount:
+          type: number
+          format: float
+
+    Invoice:
+      type: object
+      properties:
+        invoiceId:
+          type: string
+        wagonId:
+          type: string
+        repairDetails:
+          type: string
+        inspectionReport:
+          $ref: './inspection.yaml#/components/schemas/InspectionReport'
+        totalAmount:
+          type: number
+          format: float
+        status:
+          type: string
+          enum: [generated, sent]
+        createdAt:
+          type: string
+          format: date-time
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        recipient:
+          type: string
+          nullable: true
+
+  InvoiceUpdate:
+    type: object
+    properties:
+      status:
+        type: string
+        enum: [generated, sent]
+      recipient:
+        type: string
+      sentAt:
+        type: string
+        format: date-time

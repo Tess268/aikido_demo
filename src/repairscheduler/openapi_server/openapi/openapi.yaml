@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: Repair Service API
+  version: 1.0.1
+servers:
+- url: /
+paths:
+  /schedule:
+    post:
+      operationId: schedule_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RepairSchedule"
+        required: true
+      responses:
+        "201":
+          description: Repair Scheduled
+        "400":
+          description: Invalid schedule data
+      summary: Plan repair
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /schedule/{wagonId}:
+    get:
+      operationId: schedule_wagon_id_get
+      parameters:
+      - explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepairSchedule"
+          description: Schedule found
+        "404":
+          description: No schedule found
+      summary: Get schedule for a specific wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    RepairSchedule:
+      example:
+        trackId: 1
+        startTime: 2000-01-23T04:56:07.000+00:00
+        wagonId: 0
+        technicianId: 6
+        estimatedDuration: 5
+      properties:
+        wagonId:
+          title: wagonId
+          type: integer
+        technicianId:
+          title: technicianId
+          type: integer
+        trackId:
+          title: trackId
+          type: integer
+        startTime:
+          format: date-time
+          title: startTime
+          type: string
+        estimatedDuration:
+          title: estimatedDuration
+          type: integer
+      title: RepairSchedule
+      type: object
+    RepairScheduleRequest:
+      properties:
+        wagonId:
+          type: integer
+        trackId:
+          type: integer
+        damageType:
+          type: string
+      type: object

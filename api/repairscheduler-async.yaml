@@ -1,0 +1,53 @@
+asyncapi: 2.6.0
+info:
+  title: Repair Scheduling Async API
+  version: 1.0.0
+
+channels:
+  schedule_repair:
+    description: Listens for repair schedules from inspection service
+    subscribe:
+      operationId: onScheduleRepair
+      summary: Consume ScheduleRepair events
+      message:
+        $ref: '#/components/messages/ScheduleRepairMessage'
+
+  repair-scheduled:
+    description: On repair scheduled
+    publish:
+      operationId: emitRepairScheduled
+      summary: Publish RepairScheduled events
+      message:
+        $ref: '#/components/messages/RepairScheduledMessage'
+
+  repair-cancelled:
+    description: On repair cancelled 
+    publish:
+      operationId: emitRepairCancelled
+      summary: Publish RepairCancelled events
+      message:
+        $ref: '#/components/messages/RepairCancelledMessage'
+
+components:
+  messages:
+    ScheduleRepair:
+      name: ScheduleRepair
+      title: ScheduleRepair event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ScheduleRepairPayload'
+
+    RepairScheduled:
+      name: RepairScheduled
+      title: RepairScheduled event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/RepairScheduledPayload'
+
+    RepairCancelled:
+      name: RepairCancelled
+      title: RepairCancelled event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/RepairCancelledPayload'
+

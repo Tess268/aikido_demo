@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info:
+  title: Inspection Service API
+  version: 1.0.0
+paths:
+  /inspection:
+    post:
+      summary: Register wagon for inspection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionReport'
+      responses:
+        '201':
+          description: Inspection registered for wagon
+        '400':
+          description: Invalid inspection data
+  
+  /inspection/{wagonId}:
+    get:
+      summary: Get inspection report for a wagon
+      parameters:
+        - name: wagonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Inspection report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InspectionReport'
+        '404':
+          description: No inspection report found
+
+components:
+  schemas:
+    InspectionReport:
+      type: object
+      properties:
+        wagonId:
+          type: string
+        inspectorId:
+          type: string
+        inspectionDate:
+          type: string
+          format: date-time
+        damageFound:
+          type: boolean
+        damageCategories:
+          type: array
+          items:
+            type: string
+

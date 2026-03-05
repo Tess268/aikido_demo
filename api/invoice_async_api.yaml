@@ -1,0 +1,52 @@
+asyncapi: 2.6.0
+info:
+  title: Invoice Service Events
+  version: 1.0.0
+
+channels:
+  invoice/generated:
+    publish:
+      summary: Publish invoice generation event
+      operationId: publishInvoiceGenerated
+      message:
+        $ref: '#/components/messages/InvoiceGenerated'
+
+  invoice/sent:
+    publish:
+      summary: Publish invoice sent event
+      operationId: publishInvoiceSent
+      message:
+        $ref: '#/components/messages/InvoiceSent'
+
+components:
+  messages:
+    InvoiceGenerated:
+      name: InvoiceGenerated
+      title: Invoice Generated Event
+      payload:
+        type: object
+        properties:
+          invoiceId:
+            type: string
+          wagonId:
+            type: string
+          totalAmount:
+            type: number
+            format: float
+          createdAt:
+            type: string
+            format: date-time
+
+    InvoiceSent:
+      name: InvoiceSent
+      title: Invoice Sent Event
+      payload:
+        type: object
+        properties:
+          invoiceId:
+            type: string
+          recipient:
+            type: string
+          sentTime:
+            type: string
+            format: date-time

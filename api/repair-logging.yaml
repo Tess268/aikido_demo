@@ -1,0 +1,80 @@
+openapi: 3.0.3
+info:
+  title: Repair Logging API
+  version: 1.0.0
+paths:
+  /repairlog:
+    post:
+      summary: Log Repair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairLog'
+      responses:
+        '201':
+          description: Repair logged      
+        '400':
+          description: Invalid repair data        
+  /repairlog/{wagonId}:
+    get:
+      summary: Get repair history for a wagon
+      parameters:
+        - name: wagonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Repair history found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RepairLog'
+        '404':
+          description: No repair history found
+
+components:
+  schemas:
+    RepairLog:
+      type: object
+      properties:
+        wagonId:
+          type: string
+        technicianId:
+          type: string
+        partsUsed:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        repairDate:
+          type: string
+          format: date-time
+
+asyncapi: 2.6.0
+info:
+  title: Repair Logging Events
+  version: 1.0.0
+channels:
+  repair/completed:
+    publish:
+      operationId: publishRepairCompleted
+      message:
+        name: RepairCompleted
+        payload:
+          type: object
+          properties:
+            wagonId:
+              type: string
+            partsUsed:
+              type: array
+              items:
+                type: string
+            description:
+              type: string

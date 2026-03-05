@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: Repair Logging API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /repairlog:
+    post:
+      operationId: repairlog_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairLog'
+        required: true
+      responses:
+        "201":
+          description: Repair logged
+        "400":
+          description: Invalid repair data
+      summary: Log Repair
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /repairlog/{wagonId}:
+    get:
+      operationId: repairlog_wagon_id_get
+      parameters:
+      - explode: false
+        in: path
+        name: wagonId
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RepairLog'
+                type: array
+          description: Repair history found
+        "404":
+          description: No repair history found
+      summary: Get repair history for a wagon
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    RepairLog:
+      example:
+        partsUsed:
+        - partsUsed
+        - partsUsed
+        description: description
+        wagonId: wagonId
+        repairDate: 2000-01-23T04:56:07.000+00:00
+        technicianId: technicianId
+      properties:
+        wagonId:
+          title: wagonId
+          type: string
+        technicianId:
+          title: technicianId
+          type: string
+        partsUsed:
+          items:
+            type: string
+          title: partsUsed
+          type: array
+        description:
+          title: description
+          type: string
+        repairDate:
+          format: date-time
+          title: repairDate
+          type: string
+      title: RepairLog
+      type: object

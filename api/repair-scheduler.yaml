@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Repair Service API
+  version: 1.0.1
+
+paths:
+  /schedule:
+    post:
+      summary: Plan repair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairSchedule'
+      responses:
+        '201':
+          description: Repair Scheduled
+        '400':
+          description: Invalid schedule data
+
+  /schedule/{wagonId}:
+    get:
+      summary: Get schedule for a specific wagon
+      parameters:
+        - name: wagonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Schedule found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepairSchedule'
+        '404':
+          description: No schedule found
+
+components:
+  schemas:
+    RepairScheduleRequest:
+      type: object
+      required:
+        - wagonId
+        - trackId
+        - damageType
+        - timestamp
+      properties:
+        wagonId:
+          type: integer
+          example: 123
+          description: ID of the wagon to repair.
+        trackId:
+          type: integer
+          example: 5
+          description: ID of the track where the repair will be performed.
+        damageType:
+          type: string
+          description: Type of damage to repair.
+          enum:
+            - FrameDamage
+            - ChassisCrack
+            - SideWallDent
+            - RoofDamage
+            - WheelFlatSpot
+            - WheelCrack
+            - BrakeShoeWorn
+            - BrakeSystemLeak
+            - AirHoseLeak
+            - CouplerDamage
+            - BufferWear
+            - RustCorrosion
+            - SensorFault
+            - CableDamage
+            - DoorMisalignment
+            - PanelCracks
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-12-07T09:30:00"
+          description: |
+            ISO 8601 timestamp indicating the desired start time for the repair.
+            Parsed with `datetime.fromisoformat`.
+
+    RepairScheduleResponse:
+      type: object
+      properties:
+        wagon_id:
+          type: integer
+          example: 123
+          description: ID of the wagon.
+        track_id:
+          type: integer
+          example: 5
+          description: ID of the track where the repair is planned.
+        start_time:
+          type: string
+          format: date-time
+          example: "2025-12-07T09:30:00"
+          description: Scheduled start time of the repair.
+        estimated_duration:
+          type: integer
+          example: 180
+          description: Estimated duration in minutes based on the damage type.
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "No repair scheduled for that wagon"
+          description: Error message explaining what went wrong.
+

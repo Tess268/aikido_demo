@@ -1,0 +1,80 @@
+asyncapi: '2.6.0'
+info:
+  title: RFID Reader Events
+  version: 1.0.0
+  description: Events published by the RFID Reader Service
+channels:
+  rfid/tag/scanned:
+    description: Emitted when a tag is scanned (every read)
+    publish:
+      operationId: publishTagScanned
+      message:
+        $ref: '#/components/messages/TagScanned'
+  rfid/tag/entered_zone:
+    description: Emitted when a tag is detected entering a logical zone (debounced)
+    publish:
+      operationId: publishTagEnteredZone
+      message:
+        $ref: '#/components/messages/TagEnteredZone'
+  rfid/tag/exited_zone:
+    description: Emitted when a tag is detected exiting a zone (debounced)
+    publish:
+      operationId: publishTagExitedZone
+      message:
+        $ref: '#/components/messages/TagExitedZone'
+components:
+  messages:
+    TagScanned:
+      name: TagScanned
+      title: Tag Scanned
+      payload:
+        type: object
+        properties:
+          tagId:
+            type: string
+          readerId:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+          rssi:
+            type: integer
+          wagonId:
+            type: string
+            nullable: true
+          location:
+            type: string
+    TagEnteredZone:
+      name: TagEnteredZone
+      title: Tag Entered Zone
+      payload:
+        type: object
+        properties:
+          tagId:
+            type: string
+          previousZone:
+            type: string
+            nullable: true
+          zone:
+            type: string
+          enteredAt:
+            type: string
+            format: date-time
+          wagonId:
+            type: string
+            nullable: true
+    TagExitedZone:
+      name: TagExitedZone
+      title: Tag Exited Zone
+      payload:
+        type: object
+        properties:
+          tagId:
+            type: string
+          zone:
+            type: string
+          exitedAt:
+            type: string
+            format: date-time
+          wagonId:
+            type: string

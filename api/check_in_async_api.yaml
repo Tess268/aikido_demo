@@ -1,0 +1,154 @@
+asyncapi: 2.6.0
+info:
+  title: Check-in Events
+  version: 1.0.0
+
+channels:
+  wagon/checkedin:
+    description: Event triggered when a wagon is checked in
+    subscribe:
+      summary: Receive wagon check-in events
+      operationId: onWagonCheckedIn
+      message:
+        $ref: '#/components/messages/WagonCheckedIn'
+
+  wagon/checkedout:
+    description: Event triggered when a wagon is checked out
+    subscribe:
+      summary: Receive wagon check-out events
+      operationId: onWagonCheckedOut
+      message:
+        $ref: '#/components/messages/WagonCheckedOut'
+
+  wagon/statusupdated:
+    description: Event triggered when a wagon's status is updated
+    subscribe:
+      summary: Receive wagon status update events
+      operationId: onWagonStatusUpdated
+      message:
+        $ref: '#/components/messages/WagonStatusUpdated'
+
+  wagon/locationupdated:
+    description: Event triggered when a wagon's location is updated
+    subscribe:
+      summary: Receive wagon location update events
+      operationId: onWagonLocationUpdated
+      message:
+        $ref: '#/components/messages/WagonLocationUpdated'
+
+  wagon/tagged:
+    description: Event triggered when a RFID tag is added to a wagon
+    subscribe:
+      summary: Receive wagon tagged events
+      operationId: onWagonTagged
+      message:
+        $ref: '#/components/messages/WagonTagged'
+  
+  wagon/checkin-cancelled:
+    description: Event triggered when a wagon check-in is cancelled
+    subscribe:
+      summary: Receive wagon check-in cancelled events
+      operationId: onCheckInCancelled
+      message:
+        $ref: '#/components/messages/CheckInCancelled'
+
+components:
+  messages:
+    WagonCheckedIn:
+      name: WagonCheckedIn
+      title: Wagon Checked In Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          arrivalTime:
+            type: string
+            format: date-time
+          trackLocation:
+            type: string
+
+    WagonCheckedOut:
+      name: WagonCheckedOut
+      title: Wagon Checked Out Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          departureTime:
+            type: string
+            format: date-time
+
+    WagonStatusUpdated:
+      name: WagonStatusUpdated
+      title: Wagon Status Updated Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          oldStatus:
+            type: string
+          newStatus:
+            type: string
+          updateTime:
+            type: string
+            format: date-time
+
+    WagonLocationUpdated:
+      name: WagonLocationUpdated
+      title: Wagon Location Updated Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          oldLocation:
+            type: string
+          newLocation:
+            type: string
+          updateTime:
+            type: string
+            format: date-time
+
+    WagonTagged:
+      name: WagonTagged
+      title: Wagon Tagged Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          tag:
+            type: string
+          updateTime:
+            type: string
+            format: date-time
+
+    CheckInCancelled:
+      name: CheckInCancelled
+      title: Check-In Cancelled Event
+      payload:
+        type: object
+        properties:
+          wagonId:
+            type: string
+          reason:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+
+    OwnerAdded:
+          name: OwnerAdded
+          title: Owner added for notification
+          payload:
+            type: object
+            properties:
+              wagonId:
+                type: string
+              owner:
+                type: string
+              email:
+                type: string

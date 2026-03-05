@@ -1,0 +1,113 @@
+openapi: 3.0.3
+info:
+  title: Track Assignment Service API
+  version: 1.0.0
+paths:
+  /assignTrack:
+    post:
+      summary: Assign a track to a damaged wagon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackAssignmentRequest'
+      responses:
+        '201':
+          description: Track successfully assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackAssignment'
+        '400':
+          description: Invalid wagon ID or damage type or no available track
+  /unassignTrack:
+    post:
+      summary: Unassign a track from a wagon (compensation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wagonId:
+                  type: string
+      responses:
+        '200':
+          description: Track successfully unassigned
+        '404':
+          description: Wagon not found or not assigned 
+  /track/{wagonId}:
+    get:
+      summary: Get track assignment for a specific wagon
+      parameters:
+        - name: wagonId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Track assignment found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackAssignment'
+        '404':
+          description: No track assignment found
+  /track/{wagonId}/reassign:
+    post:
+      summary: Reassign a wagon to a different track
+      parameters:
+        - name: wagonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackReassignmentRequest'
+      responses:
+        '200':
+          description: Track reassigned successfully
+        '400':
+          description: Invalid reassignment data
+        '404':
+          description: Wagon not found or not eligible
+
+
+components:
+  schemas:
+    TrackAssignmentRequest:
+      type: object
+      properties:
+        wagonId:
+          type: integer
+        damageType:
+          type: string
+          enum: [structural, body, paint, brake, safety, other]
+    TrackAssignment:
+      type: object
+      properties:
+        trackId:
+          type: integer
+        estimatedWaitTime:
+          type: string
+          format: duration
+        wagonId:
+          type: integer
+        damageType:
+          type: string
+          enum: [structural, body, paint, brake, safety, other]
+    TrackReassignmentRequest:
+      type: object
+      properties:
+        newTrackId:
+          type: integer
+        reason:
+          type: string
+
